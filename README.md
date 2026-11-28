@@ -1,6 +1,6 @@
 # GuicedEE JSON Representation
 
-[![Maven Central](https://img.shields.io/maven-central/v/com.guicedee.modules.representations/json-representation)](https://central.sonatype.com/artifact/com.guicedee.modules.representations/json-representation)
+[![Maven Central](https://img.shields.io/maven-central/v/guiced.net.representations/json-representation)](https://central.sonatype.com/artifact/guiced.net.representations/json-representation)
 [![Maven Snapshot](https://img.shields.io/nexus/s/com.guicedee.modules.representations/json-representation?server=https%3A%2F%2Foss.sonatype.org&label=Maven%20Snapshot)](https://oss.sonatype.org/content/repositories/snapshots/com/guicedee/modules/representations/json-representation/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -20,7 +20,7 @@ This library is opt-in. GuicedEE core does not depend on Jackson. Adding the lib
 
 ```xml
 <dependency>
-  <groupId>com.guicedee.modules.representations</groupId>
+  <groupId>guiced.net.representations</groupId>
   <artifactId>json-representation</artifactId>
 </dependency>
 ```
@@ -29,7 +29,7 @@ This library is opt-in. GuicedEE core does not depend on Jackson. Adding the lib
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("com.guicedee.modules.representations:json-representation:2.5.1")
+implementation("guiced.net.representations:json-representation:2.6.0")
 ```
 </details>
 
