@@ -30,71 +30,54 @@ import java.util.Map;
  *     <li>{@link Buffer} ⇄ base64-encoded binary</li>
  * </ul>
  */
-public class GuicedVertxJsonModule extends SimpleModule
-{
+public class GuicedVertxJsonModule extends SimpleModule {
     /**
      * Registers the Vert.x type (de)serializers.
      */
     @SuppressWarnings("unchecked")
-    public GuicedVertxJsonModule()
-    {
+    public GuicedVertxJsonModule() {
         super("GuicedVertxTypes", Version.unknownVersion());
 
-        addSerializer(JsonObject.class, new ValueSerializer<JsonObject>()
-        {
+        addSerializer(JsonObject.class, new ValueSerializer<JsonObject>() {
             @Override
-            public void serialize(JsonObject value, JsonGenerator gen, SerializationContext ctxt)
-            {
+            public void serialize(JsonObject value, JsonGenerator gen, SerializationContext ctxt) {
                 gen.writePOJO(value.getMap());
             }
         });
-        addDeserializer(JsonObject.class, new ValueDeserializer<JsonObject>()
-        {
+        addDeserializer(JsonObject.class, new ValueDeserializer<JsonObject>() {
             @Override
-            public JsonObject deserialize(JsonParser p, DeserializationContext ctxt)
-            {
+            public JsonObject deserialize(JsonParser p, DeserializationContext ctxt) {
                 Map<String, Object> map = ctxt.readValue(p, Map.class);
                 return map == null ? null : new JsonObject(map);
             }
         });
 
-        addSerializer(JsonArray.class, new ValueSerializer<JsonArray>()
-        {
+        addSerializer(JsonArray.class, new ValueSerializer<JsonArray>() {
             @Override
-            public void serialize(JsonArray value, JsonGenerator gen, SerializationContext ctxt)
-            {
+            public void serialize(JsonArray value, JsonGenerator gen, SerializationContext ctxt) {
                 gen.writePOJO(value.getList());
             }
         });
-        addDeserializer(JsonArray.class, new ValueDeserializer<JsonArray>()
-        {
+        addDeserializer(JsonArray.class, new ValueDeserializer<JsonArray>() {
             @Override
-            public JsonArray deserialize(JsonParser p, DeserializationContext ctxt)
-            {
+            public JsonArray deserialize(JsonParser p, DeserializationContext ctxt) {
                 List<Object> list = ctxt.readValue(p, List.class);
                 return list == null ? null : new JsonArray(list);
             }
         });
 
-        addSerializer(Buffer.class, new ValueSerializer<Buffer>()
-        {
+        addSerializer(Buffer.class, new ValueSerializer<Buffer>() {
             @Override
-            public void serialize(Buffer value, JsonGenerator gen, SerializationContext ctxt)
-            {
+            public void serialize(Buffer value, JsonGenerator gen, SerializationContext ctxt) {
                 gen.writeBinary(value.getBytes());
             }
         });
-        addDeserializer(Buffer.class, new ValueDeserializer<Buffer>()
-        {
+        addDeserializer(Buffer.class, new ValueDeserializer<Buffer>() {
             @Override
-            public Buffer deserialize(JsonParser p, DeserializationContext ctxt)
-            {
+            public Buffer deserialize(JsonParser p, DeserializationContext ctxt) {
                 byte[] bytes = ctxt.readValue(p, byte[].class);
                 return bytes == null ? null : Buffer.buffer(bytes);
             }
         });
     }
 }
-
-
-

@@ -35,17 +35,15 @@ import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.
  * {@link JsonMapper.Builder} at construction time.
  */
 @Log
-public class ObjectMapperBinder
-        extends AbstractModule
-        implements IGuiceModule<ObjectMapperBinder>
-{
+public class ObjectMapperBinder extends AbstractModule implements IGuiceModule<ObjectMapperBinder> {
 
     /**
      * Maximum allowed string length for JSON parsing (default 250 MB).
      * Configurable via the system property / environment variable {@code JSON_MAX_STRING_LENGTH}.
      */
-    private static final int MAX_STRING_LENGTH = Integer.parseInt(
-            com.guicedee.client.Environment.getSystemPropertyOrEnvironment("JSON_MAX_STRING_LENGTH", String.valueOf(250 * 1024 * 1024)));
+    private static final int MAX_STRING_LENGTH =
+            Integer.parseInt(com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                    "JSON_MAX_STRING_LENGTH", String.valueOf(250 * 1024 * 1024)));
 
     /**
      * If the object mapper must behave as a singleton
@@ -67,14 +65,13 @@ public class ObjectMapperBinder
      *
      * @param module the Jackson module to add
      */
-    public static synchronized void registerModule(tools.jackson.databind.JacksonModule module)
-    {
-        if (module == null)
-        {
+    public static synchronized void registerModule(tools.jackson.databind.JacksonModule module) {
+        if (module == null) {
             return;
         }
         objectMapper = objectMapper.rebuild().addModule(module).build();
-        javaScriptObjectMapper = javaScriptObjectMapper.rebuild().addModule(module).build();
+        javaScriptObjectMapper =
+                javaScriptObjectMapper.rebuild().addModule(module).build();
     }
 
     /**
@@ -84,8 +81,7 @@ public class ObjectMapperBinder
      * @param caseInsensitiveEnums  whether enum parsing should be case-insensitive
      * @return a configured object mapper instance
      */
-    private static ObjectMapper buildMapper(boolean quotePropertyNames, boolean caseInsensitiveEnums)
-    {
+    private static ObjectMapper buildMapper(boolean quotePropertyNames, boolean caseInsensitiveEnums) {
         JsonFactory factory = JsonFactory.builder()
                 .streamReadConstraints(StreamReadConstraints.builder()
                         .maxStringLength(MAX_STRING_LENGTH)
@@ -104,15 +100,13 @@ public class ObjectMapperBinder
                 .configure(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES, true)
                 .configure(JsonReadFeature.ALLOW_SINGLE_QUOTES, true)
                 .configure(JsonReadFeature.ALLOW_UNESCAPED_CONTROL_CHARS, true)
-                .changeDefaultVisibility(vc -> vc
-                        .withFieldVisibility(JsonAutoDetect.Visibility.ANY)
+                .changeDefaultVisibility(vc -> vc.withFieldVisibility(JsonAutoDetect.Visibility.ANY)
                         .withGetterVisibility(JsonAutoDetect.Visibility.NONE)
                         .withIsGetterVisibility(JsonAutoDetect.Visibility.NONE)
                         .withSetterVisibility(JsonAutoDetect.Visibility.NONE))
                 .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_NULL));
 
-        if (caseInsensitiveEnums)
-        {
+        if (caseInsensitiveEnums) {
             builder = builder.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS, true);
         }
 
@@ -125,85 +119,68 @@ public class ObjectMapperBinder
      * into the Guice registry.
      */
     @Override
-    public void configure()
-    {
+    public void configure() {
         log.config("Bound ObjectMapper (DefaultObjectMapper) as singleton [" + singleton + "]");
         var p = (Provider<ObjectMapper>) () -> objectMapper;
-        if (singleton)
-        {
-            bind(DefaultObjectMapper)
-                    .toProvider(p)
-                    .in(Singleton.class);
-        }
-        else
-        {
-            bind(DefaultObjectMapper)
-                    .toProvider(p);
+        if (singleton) {
+            bind(DefaultObjectMapper).toProvider(p).in(Singleton.class);
+        } else {
+            bind(DefaultObjectMapper).toProvider(p);
         }
 
         log.finest("Bound ObjectWriter.class @Named(JSON)");
 
         bind(ObjectBinderKeys.JSONObjectWriter)
-                .toProvider(() ->
-                        objectMapper
-                                .writerWithDefaultPrettyPrinter()
-                                .with(SerializationFeature.INDENT_OUTPUT)
-                                .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
-                                .with(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
-                                .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-                                .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
+                .toProvider(() -> objectMapper
+                        .writerWithDefaultPrettyPrinter()
+                        .with(SerializationFeature.INDENT_OUTPUT)
+                        .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
+                        .with(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
+                        .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                        .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
 
         bind(ObjectBinderKeys.JSONObjectWriterTiny)
-                .toProvider(() ->
-                        objectMapper
-                                .writer()
-                                .without(SerializationFeature.INDENT_OUTPUT)
-                                .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
-                                .with(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
-                                .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-                                .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
+                .toProvider(() -> objectMapper
+                        .writer()
+                        .without(SerializationFeature.INDENT_OUTPUT)
+                        .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
+                        .with(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
+                        .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                        .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
 
         bind(ObjectBinderKeys.JSONObjectReader)
-                .toProvider(() ->
-                        objectMapper
-                                .reader()
-                                .with(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-                                .with(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
-                                .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                );
+                .toProvider(() -> objectMapper
+                        .reader()
+                        .with(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                        .with(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
+                        .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES));
 
         log.finest("Bound ObjectWriter.class @Named(JavaScriptObjectReader)");
-        bind(ObjectBinderKeys.JavascriptObjectMapper)
-                .toInstance(javaScriptObjectMapper);
-
+        bind(ObjectBinderKeys.JavascriptObjectMapper).toInstance(javaScriptObjectMapper);
 
         bind(JavaScriptObjectWriter)
-                .toProvider(() ->
-                        javaScriptObjectMapper
-                                .writerWithDefaultPrettyPrinter()
-                                .with(SerializationFeature.INDENT_OUTPUT)
-                                .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
-                                .without(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
-                                .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-                                .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
+                .toProvider(() -> javaScriptObjectMapper
+                        .writerWithDefaultPrettyPrinter()
+                        .with(SerializationFeature.INDENT_OUTPUT)
+                        .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
+                        .without(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
+                        .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                        .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
 
         bind(ObjectBinderKeys.JavaScriptObjectWriterTiny)
-                .toProvider(() ->
-                        javaScriptObjectMapper
-                                .writer()
-                                .without(SerializationFeature.INDENT_OUTPUT)
-                                .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
-                                .without(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
-                                .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-                                .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
+                .toProvider(() -> javaScriptObjectMapper
+                        .writer()
+                        .without(SerializationFeature.INDENT_OUTPUT)
+                        .with(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
+                        .without(JsonWriteFeature.QUOTE_PROPERTY_NAMES)
+                        .without(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                        .withoutFeatures(SerializationFeature.FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS));
 
         bind(ObjectBinderKeys.JavaScriptObjectReader)
-                .toProvider(() ->
-                        javaScriptObjectMapper
-                                .reader()
-                                .with(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-                                .with(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
-                                .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                );
+                .toProvider(() -> javaScriptObjectMapper
+                        .reader()
+                        .with(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                        .with(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
+                        .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES));
     }
 }

@@ -13,43 +13,34 @@ import static org.junit.jupiter.api.Assertions.*;
  * (e.g. {@code image1}, {@code image2}, {@code image3}) allegedly stop being
  * serialized after the Jackson 3 migration.
  */
-class NumberedFieldPropertyTest
-{
+class NumberedFieldPropertyTest {
     /**
      * A nested DTO, mirroring the reported {@code MaterialDTO}.
      */
-    public static class MaterialDTO
-    {
+    public static class MaterialDTO {
         private String url;
 
-        public MaterialDTO()
-        {
-        }
+        public MaterialDTO() {}
 
-        public MaterialDTO(String url)
-        {
+        public MaterialDTO(String url) {
             this.url = url;
         }
 
-        public String getUrl()
-        {
+        public String getUrl() {
             return url;
         }
 
-        public void setUrl(String url)
-        {
+        public void setUrl(String url) {
             this.url = url;
         }
 
         @Override
-        public boolean equals(Object o)
-        {
+        public boolean equals(Object o) {
             return o instanceof MaterialDTO m && Objects.equals(url, m.url);
         }
 
         @Override
-        public int hashCode()
-        {
+        public int hashCode() {
             return Objects.hashCode(url);
         }
     }
@@ -58,25 +49,38 @@ class NumberedFieldPropertyTest
      * A POJO with digit-suffixed fields plus conventional getters/setters, matching
      * the reported shape.
      */
-    public static class GalleryDTO
-    {
+    public static class GalleryDTO {
         private MaterialDTO image1;
         private MaterialDTO image2;
         private MaterialDTO image3;
 
-        public MaterialDTO getImage1() { return image1; }
-        public void setImage1(MaterialDTO image1) { this.image1 = image1; }
+        public MaterialDTO getImage1() {
+            return image1;
+        }
 
-        public MaterialDTO getImage2() { return image2; }
-        public void setImage2(MaterialDTO image2) { this.image2 = image2; }
+        public void setImage1(MaterialDTO image1) {
+            this.image1 = image1;
+        }
 
-        public MaterialDTO getImage3() { return image3; }
-        public void setImage3(MaterialDTO image3) { this.image3 = image3; }
+        public MaterialDTO getImage2() {
+            return image2;
+        }
+
+        public void setImage2(MaterialDTO image2) {
+            this.image2 = image2;
+        }
+
+        public MaterialDTO getImage3() {
+            return image3;
+        }
+
+        public void setImage3(MaterialDTO image3) {
+            this.image3 = image3;
+        }
     }
 
     @Test
-    void numberedFieldsAreSerialized()
-    {
+    void numberedFieldsAreSerialized() {
         ObjectMapper mapper = IJsonRepresentation.getObjectMapper();
 
         GalleryDTO gallery = new GalleryDTO();
@@ -92,13 +96,11 @@ class NumberedFieldPropertyTest
                 () -> assertTrue(json.contains("\"image3\""), () -> "image3 missing in: " + json),
                 () -> assertTrue(json.contains("a.png"), () -> "image1 url missing in: " + json),
                 () -> assertTrue(json.contains("b.png"), () -> "image2 url missing in: " + json),
-                () -> assertTrue(json.contains("c.png"), () -> "image3 url missing in: " + json)
-        );
+                () -> assertTrue(json.contains("c.png"), () -> "image3 url missing in: " + json));
     }
 
     @Test
-    void numberedFieldsRoundTrip() throws Exception
-    {
+    void numberedFieldsRoundTrip() throws Exception {
         ObjectMapper mapper = IJsonRepresentation.getObjectMapper();
 
         GalleryDTO gallery = new GalleryDTO();
@@ -117,16 +119,14 @@ class NumberedFieldPropertyTest
     /**
      * Field-only POJO (no getters/setters) — relies purely on field visibility ANY.
      */
-    public static class FieldOnlyGalleryDTO
-    {
+    public static class FieldOnlyGalleryDTO {
         private MaterialDTO image1;
         private MaterialDTO image2;
         private MaterialDTO image3;
     }
 
     @Test
-    void numberedFieldsWithoutAccessorsAreSerialized()
-    {
+    void numberedFieldsWithoutAccessorsAreSerialized() {
         ObjectMapper mapper = IJsonRepresentation.getObjectMapper();
 
         FieldOnlyGalleryDTO gallery = new FieldOnlyGalleryDTO();
@@ -138,8 +138,7 @@ class NumberedFieldPropertyTest
         assertAll(
                 () -> assertTrue(json.contains("\"image1\""), () -> "image1 missing in: " + json),
                 () -> assertTrue(json.contains("\"image2\""), () -> "image2 missing in: " + json),
-                () -> assertTrue(json.contains("\"image3\""), () -> "image3 missing in: " + json)
-        );
+                () -> assertTrue(json.contains("\"image3\""), () -> "image3 missing in: " + json));
     }
 
     /**
@@ -147,8 +146,7 @@ class NumberedFieldPropertyTest
      * omits null-valued properties (numbered or not) from the output.
      */
     @Test
-    void nullNumberedFieldsAreOmittedByNonNullInclusion()
-    {
+    void nullNumberedFieldsAreOmittedByNonNullInclusion() {
         ObjectMapper mapper = IJsonRepresentation.getObjectMapper();
 
         GalleryDTO gallery = new GalleryDTO();
@@ -161,5 +159,3 @@ class NumberedFieldPropertyTest
         assertFalse(json.contains("\"image3\""), () -> "null image3 should be omitted (NON_NULL): " + json);
     }
 }
-
-

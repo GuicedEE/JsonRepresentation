@@ -5,7 +5,6 @@ import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.ValueDeserializer;
 import com.google.common.base.Strings;
 
-
 /**
  * Lenient integer deserializer that accepts numeric strings with decimals.
  */
@@ -32,8 +31,7 @@ public class StringToIntegerRelaxed extends ValueDeserializer<Integer> {
      * @param value the input string
      * @return the parsed integer, or null when the input is empty
      */
-    public Integer convert(  String value)
-    {
+    public Integer convert(String value) {
         if (Strings.isNullOrEmpty(value)) {
             return null;
         }

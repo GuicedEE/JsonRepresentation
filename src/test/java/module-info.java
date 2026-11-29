@@ -5,6 +5,7 @@ module com.guicedee.jsonrepresentation.test {
     requires tools.jackson.databind;
     requires com.fasterxml.jackson.annotation;
 
-    opens com.guicedee.modules.services.jsonrepresentation.test to org.junit.platform.commons, tools.jackson.databind;
+    opens com.guicedee.modules.services.jsonrepresentation.test to
+            org.junit.platform.commons,
+            tools.jackson.databind;
 }
-

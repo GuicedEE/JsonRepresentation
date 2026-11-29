@@ -29,8 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *     <li>{@code @JsonIgnoreProperties} for breaking back-references</li>
  * </ul>
  */
-class JsonIdentityInfoTest
-{
+class JsonIdentityInfoTest {
     private final ObjectMapper mapper = IJsonRepresentation.getObjectMapper();
 
     //
@@ -38,8 +37,7 @@ class JsonIdentityInfoTest
     //
 
     @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
-    public static class Node
-    {
+    public static class Node {
         public int id;
         public String name;
         public Node parent;
@@ -47,16 +45,14 @@ class JsonIdentityInfoTest
 
         public Node() {}
 
-        public Node(int id, String name)
-        {
+        public Node(int id, String name) {
             this.id = id;
             this.name = name;
         }
     }
 
     @Test
-    void identityInfoSerializesCycleWithoutInfiniteRecursion() throws Exception
-    {
+    void identityInfoSerializesCycleWithoutInfiniteRecursion() throws Exception {
         Node root = new Node(1, "root");
         Node child = new Node(2, "child");
         root.children.add(child);
@@ -71,8 +67,7 @@ class JsonIdentityInfoTest
     }
 
     @Test
-    void identityInfoRoundTripReconstructsObjectGraph() throws Exception
-    {
+    void identityInfoRoundTripReconstructsObjectGraph() throws Exception {
         Node root = new Node(1, "root");
         Node child = new Node(2, "child");
         root.children.add(child);
@@ -94,22 +89,19 @@ class JsonIdentityInfoTest
     //
 
     @JsonIdentityInfo(generator = ObjectIdGenerators.IntSequenceGenerator.class, property = "@id")
-    public static class GraphNode
-    {
+    public static class GraphNode {
         public String label;
         public GraphNode next;
 
         public GraphNode() {}
 
-        public GraphNode(String label)
-        {
+        public GraphNode(String label) {
             this.label = label;
         }
     }
 
     @Test
-    void intSequenceGeneratorHandlesTwoNodeCycle() throws Exception
-    {
+    void intSequenceGeneratorHandlesTwoNodeCycle() throws Exception {
         GraphNode a = new GraphNode("a");
         GraphNode b = new GraphNode("b");
         a.next = b;
@@ -129,8 +121,7 @@ class JsonIdentityInfoTest
     //
 
     @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
-    public static class Employee
-    {
+    public static class Employee {
         public int id;
         public String name;
 
@@ -139,16 +130,14 @@ class JsonIdentityInfoTest
 
         public Employee() {}
 
-        public Employee(int id, String name)
-        {
+        public Employee(int id, String name) {
             this.id = id;
             this.name = name;
         }
     }
 
     @Test
-    void identityReferenceAlwaysAsIdSerializesManagerAsId() throws Exception
-    {
+    void identityReferenceAlwaysAsIdSerializesManagerAsId() throws Exception {
         Employee manager = new Employee(10, "Manager");
         Employee report = new Employee(20, "Report");
         report.manager = manager;
@@ -163,8 +152,7 @@ class JsonIdentityInfoTest
     // @JsonManagedReference / @JsonBackReference
     //
 
-    public static class Department
-    {
+    public static class Department {
         public String name;
 
         @JsonManagedReference
@@ -172,14 +160,12 @@ class JsonIdentityInfoTest
 
         public Department() {}
 
-        public Department(String name)
-        {
+        public Department(String name) {
             this.name = name;
         }
     }
 
-    public static class Worker
-    {
+    public static class Worker {
         public String name;
 
         @JsonBackReference
@@ -187,15 +173,13 @@ class JsonIdentityInfoTest
 
         public Worker() {}
 
-        public Worker(String name)
-        {
+        public Worker(String name) {
             this.name = name;
         }
     }
 
     @Test
-    void managedAndBackReferenceOmitBackLinkAndRestoreOnRead() throws Exception
-    {
+    void managedAndBackReferenceOmitBackLinkAndRestoreOnRead() throws Exception {
         Department dept = new Department("Engineering");
         Worker w1 = new Worker("Ada");
         Worker w2 = new Worker("Linus");
@@ -220,36 +204,31 @@ class JsonIdentityInfoTest
     // @JsonIgnoreProperties for breaking a back-reference cycle
     //
 
-    public static class Order
-    {
+    public static class Order {
         public String ref;
         public List<Line> lines = new ArrayList<>();
 
         public Order() {}
 
-        public Order(String ref)
-        {
+        public Order(String ref) {
             this.ref = ref;
         }
     }
 
     @JsonIgnoreProperties("order")
-    public static class Line
-    {
+    public static class Line {
         public String sku;
         public Order order;
 
         public Line() {}
 
-        public Line(String sku)
-        {
+        public Line(String sku) {
             this.sku = sku;
         }
     }
 
     @Test
-    void jsonIgnorePropertiesBreaksCycle() throws Exception
-    {
+    void jsonIgnorePropertiesBreaksCycle() throws Exception {
         Order order = new Order("ORD-1");
         Line line = new Line("SKU-1");
         line.order = order;
@@ -260,5 +239,3 @@ class JsonIdentityInfoTest
         assertFalse(json.contains("\"order\""), () -> "order property should be ignored on Line: " + json);
     }
 }
-
-

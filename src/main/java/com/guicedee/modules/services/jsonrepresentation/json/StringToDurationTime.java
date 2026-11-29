@@ -42,8 +42,7 @@ public class StringToDurationTime extends ValueDeserializer<Duration> {
      * @param value the input string
      * @return the parsed duration, or null when input is empty
      */
-    public Duration convert( String value)
-    {
+    public Duration convert(String value) {
         if (Strings.isNullOrEmpty(value) || STRING_NULL.equals(value) || STRING_0.equals(value)) {
             return null;
         }
@@ -56,12 +55,11 @@ public class StringToDurationTime extends ValueDeserializer<Duration> {
             value = String.valueOf((int) d);
         }
 
-        if(value.length() > 4)
-            return new StringToDurationTimeSeconds().convert(value);
+        if (value.length() > 4) return new StringToDurationTimeSeconds().convert(value);
 
         value = value.trim();
         if (!value.contains(P)) {
-            //Numeric
+            // Numeric
             if (value.length() < 4) {
                 value = StringUtils.leftPad(value, 4, STRING_0);
             }

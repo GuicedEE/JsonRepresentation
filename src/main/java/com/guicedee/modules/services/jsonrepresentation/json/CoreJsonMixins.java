@@ -7,13 +7,16 @@ import tools.jackson.databind.cfg.MapperBuilder;
 
 /** Serialization metadata lives with the optional JSON implementation, not core DTOs. */
 public final class CoreJsonMixins {
-    private CoreJsonMixins() { }
+    private CoreJsonMixins() {}
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     abstract static class Receiver {
-        @JsonAnySetter public abstract void add(String key, String value);
+        @JsonAnySetter
+        public abstract void add(String key, String value);
     }
+
     @JsonSerialize(using = tools.jackson.databind.ser.std.NullSerializer.class)
-    abstract static class Publisher { }
+    abstract static class Publisher {}
 
     public static void configure(MapperBuilder<?, ?> builder) {
         builder.addMixIn(WebSocketMessageReceiver.class, Receiver.class);

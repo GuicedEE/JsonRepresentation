@@ -10,12 +10,10 @@ import java.time.format.DateTimeFormatter;
 /**
  * Serializes {@link LocalDateTime} values using a configurable date-time pattern.
  */
-public class LocalDateTimeSerializer
-        extends ValueSerializer<LocalDateTime> {
+public class LocalDateTimeSerializer extends ValueSerializer<LocalDateTime> {
     public static String LocalDateTimeFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSS";
 
-    public LocalDateTimeSerializer() {
-    }
+    public LocalDateTimeSerializer() {}
 
     /**
      * Writes the date-time as a formatted string.
@@ -28,17 +26,15 @@ public class LocalDateTimeSerializer
     public void serialize(LocalDateTime value, JsonGenerator generator, SerializationContext provider) {
         generator.writeString(convert(value));
     }
-    
+
     /**
      * Converts a date-time to a string using {@link #LocalDateTimeFormat}.
      *
      * @param value the date-time to convert
      * @return the formatted string, or null when input is null
      */
-    public String convert(LocalDateTime value)
-    {
-        if (value == null)
-        {
+    public String convert(LocalDateTime value) {
+        if (value == null) {
             return null;
         }
         return value.format(DateTimeFormatter.ofPattern(LocalDateTimeFormat));

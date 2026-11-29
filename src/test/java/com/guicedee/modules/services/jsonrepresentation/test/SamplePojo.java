@@ -11,8 +11,7 @@ import java.util.Objects;
  * Simple POJO used to exercise the Jackson 3 round-trip behaviour of
  * {@link IJsonRepresentation}.
  */
-public class SamplePojo implements IJsonRepresentation<SamplePojo>
-{
+public class SamplePojo implements IJsonRepresentation<SamplePojo> {
     private String name;
     private int count;
     private boolean active;
@@ -20,27 +19,56 @@ public class SamplePojo implements IJsonRepresentation<SamplePojo>
     private LocalDateTime timestamp;
     private List<String> tags;
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() {
+        return name;
+    }
 
-    public int getCount() { return count; }
-    public void setCount(int count) { this.count = count; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
+    public int getCount() {
+        return count;
+    }
 
-    public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
+    public void setCount(int count) {
+        this.count = count;
+    }
 
-    public LocalDateTime getTimestamp() { return timestamp; }
-    public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
+    public boolean isActive() {
+        return active;
+    }
 
-    public List<String> getTags() { return tags; }
-    public void setTags(List<String> tags) { this.tags = tags; }
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
 
     @Override
-    public boolean equals(Object o)
-    {
+    public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof SamplePojo that)) return false;
         return count == that.count
@@ -52,9 +80,7 @@ public class SamplePojo implements IJsonRepresentation<SamplePojo>
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(name, count, active, date, timestamp, tags);
     }
 }
-

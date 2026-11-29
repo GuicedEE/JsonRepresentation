@@ -42,8 +42,7 @@ public class StringToDurationTimeSeconds extends ValueDeserializer<Duration> {
      * @param value the input string
      * @return the parsed duration, or null when input is empty
      */
-    public Duration convert(String value)
-    {
+    public Duration convert(String value) {
         if (Strings.isNullOrEmpty(value) || STRING_NULL.equals(value) || STRING_0.equals(value)) {
             return null;
         }
@@ -65,18 +64,17 @@ public class StringToDurationTimeSeconds extends ValueDeserializer<Duration> {
             value = StringUtils.leftPad(value, value.length() + 1, STRING_0);
         }
         if (!value.contains(P)) {
-            //Numeric
+            // Numeric
             int hours = Integer.parseInt(value.substring(0, 2));
             int minutes = Integer.parseInt(value.substring(2, 4));
             int seconds = Integer.parseInt(value.substring(4, 6));
-            return Duration.parse(STRING_DURATION_TIME + nf.format(hours) + H + nf.format(minutes) + M + nf.format(seconds) + S);
+            return Duration.parse(
+                    STRING_DURATION_TIME + nf.format(hours) + H + nf.format(minutes) + M + nf.format(seconds) + S);
         } else {
-            if(value.indexOf(P) != 0)
-            {
+            if (value.indexOf(P) != 0) {
                 value = value.substring(value.indexOf(P));
             }
             return Duration.parse(value);
         }
     }
-
 }

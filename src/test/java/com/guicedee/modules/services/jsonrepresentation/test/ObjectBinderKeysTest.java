@@ -77,4 +77,3 @@ class ObjectBinderKeysTest {
         assertNotEquals(ObjectBinderKeys.JSONObjectWriter, ObjectBinderKeys.JavaScriptObjectWriter);
     }
 }
-

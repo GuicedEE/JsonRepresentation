@@ -18,23 +18,19 @@ import io.vertx.core.spi.json.JsonCodec;
  * (JPMS) and {@code META-INF/services} (class-path) so it is discovered by the
  * {@link java.util.ServiceLoader} Vert.x uses internally.
  */
-public class GuicedVertxJsonFactory implements JsonFactory
-{
+public class GuicedVertxJsonFactory implements JsonFactory {
     private static final JsonCodec CODEC = new GuicedVertxJsonCodec();
 
     /**
      * Public no-arg constructor required for {@link java.util.ServiceLoader} instantiation.
      */
-    public GuicedVertxJsonFactory()
-    {
-    }
+    public GuicedVertxJsonFactory() {}
 
     /**
      * @return {@link Integer#MIN_VALUE} so this factory is preferred over Vert.x's default
      */
     @Override
-    public int order()
-    {
+    public int order() {
         return Integer.MIN_VALUE;
     }
 
@@ -42,9 +38,7 @@ public class GuicedVertxJsonFactory implements JsonFactory
      * @return the Guiced Jackson 3 backed codec
      */
     @Override
-    public JsonCodec codec()
-    {
+    public JsonCodec codec() {
         return CODEC;
     }
 }
-

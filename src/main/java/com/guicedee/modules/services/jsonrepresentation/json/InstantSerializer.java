@@ -10,23 +10,18 @@ import java.time.format.DateTimeFormatter;
 /**
  * Serializes {@link Instant} values as ISO-8601 strings.
  */
-public class InstantSerializer
-		extends ValueSerializer<Instant>
-{
-	public InstantSerializer()
-	{
-	}
+public class InstantSerializer extends ValueSerializer<Instant> {
+    public InstantSerializer() {}
 
-	/**
-	 * Writes the instant as an ISO-8601 string.
-	 *
-	 * @param value the instant to serialize
-	 * @param generator the JSON generator
-	 * @param provider the serializer provider
-	 */
-	@Override
-	public void serialize(Instant value, JsonGenerator generator, SerializationContext provider)
-	{
-		generator.writeString(DateTimeFormatter.ISO_INSTANT.format(value));
-	}
+    /**
+     * Writes the instant as an ISO-8601 string.
+     *
+     * @param value the instant to serialize
+     * @param generator the JSON generator
+     * @param provider the serializer provider
+     */
+    @Override
+    public void serialize(Instant value, JsonGenerator generator, SerializationContext provider) {
+        generator.writeString(DateTimeFormatter.ISO_INSTANT.format(value));
+    }
 }

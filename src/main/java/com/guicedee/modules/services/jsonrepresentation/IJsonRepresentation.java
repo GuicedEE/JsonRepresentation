@@ -24,8 +24,7 @@ import java.util.*;
  * @param <J> the implementing type for fluent deserialization
  */
 @SuppressWarnings("unused")
-public interface IJsonRepresentation<J> extends Serializable
-{
+public interface IJsonRepresentation<J> extends Serializable {
     /**
      * Applies the module's standard configuration to the supplied mapper.
      * <p>
@@ -35,18 +34,15 @@ public interface IJsonRepresentation<J> extends Serializable
      * @param mapper the mapper to base the configuration on
      * @return a new, configured {@link ObjectMapper}
      */
-    static ObjectMapper configureObjectMapper(ObjectMapper mapper)
-    {
+    static ObjectMapper configureObjectMapper(ObjectMapper mapper) {
         var builder = mapper.rebuild();
         com.guicedee.modules.services.jsonrepresentation.json.CoreJsonMixins.configure(builder);
-        return builder
-                .addModule(new LaxJsonModule())
+        return builder.addModule(new LaxJsonModule())
                 .configure(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS, false)
                 .configure(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES, false)
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true)
-                .changeDefaultVisibility(vc -> vc
-                        .withFieldVisibility(JsonAutoDetect.Visibility.ANY)
+                .changeDefaultVisibility(vc -> vc.withFieldVisibility(JsonAutoDetect.Visibility.ANY)
                         .withGetterVisibility(JsonAutoDetect.Visibility.NONE)
                         .withIsGetterVisibility(JsonAutoDetect.Visibility.NONE)
                         .withSetterVisibility(JsonAutoDetect.Visibility.NONE))
@@ -61,8 +57,7 @@ public interface IJsonRepresentation<J> extends Serializable
      *
      * @param module the Jackson module to add
      */
-    static void registerModule(tools.jackson.databind.JacksonModule module)
-    {
+    static void registerModule(tools.jackson.databind.JacksonModule module) {
         ObjectMapperBinder.registerModule(module);
     }
 
@@ -71,8 +66,7 @@ public interface IJsonRepresentation<J> extends Serializable
      *
      * @return the rendered JSON string
      */
-    default String toJson()
-    {
+    default String toJson() {
         return toJson(false);
     }
 
@@ -82,23 +76,18 @@ public interface IJsonRepresentation<J> extends Serializable
      * @param tiny when true, disables indentation for compact output
      * @return the rendered JSON string
      */
-    default String toJson(boolean tiny)
-    {
+    default String toJson(boolean tiny) {
         ObjectMapper objectMapper = ObjectMapperBinder.getObjectMapper();
-        try
-        {
-            if (tiny)
-            {
-                return objectMapper.writer()
+        try {
+            if (tiny) {
+                return objectMapper
+                        .writer()
                         .without(SerializationFeature.INDENT_OUTPUT)
                         .writeValueAsString(this);
-            } else
-            {
-                return objectMapper.writerWithDefaultPrettyPrinter()
-                        .writeValueAsString(this);
+            } else {
+                return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(this);
             }
-        } catch (JacksonException e)
-        {
+        } catch (JacksonException e) {
             throw new JsonRenderException("Unable to serialize as JSON", e);
         }
     }
@@ -109,15 +98,11 @@ public interface IJsonRepresentation<J> extends Serializable
      * @param json the JSON payload
      * @return this instance with fields updated from JSON
      */
-    default J fromJson(String json)
-    {
+    default J fromJson(String json) {
         ObjectMapper objectMapper = ObjectMapperBinder.getObjectMapper();
-        try
-        {
-            return objectMapper.readerForUpdating(this)
-                    .readValue(json);
-        } catch (JacksonException e)
-        {
+        try {
+            return objectMapper.readerForUpdating(this).readValue(json);
+        } catch (JacksonException e) {
             throw new JsonRenderException("Unable to serialize as JSON", e);
         }
     }
@@ -129,17 +114,11 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a list of parsed elements
      */
     @SuppressWarnings({"UnusedReturnValue"})
-    default List<J> fromJsonArray(String json)
-    {
+    default List<J> fromJsonArray(String json) {
         ObjectMapper objectMapper = ObjectMapperBinder.getObjectMapper();
-        try
-        {
-            return objectMapper.readerFor(new TypeReference<List<J>>()
-                    {
-                    })
-                    .readValue(json);
-        } catch (JacksonException e)
-        {
+        try {
+            return objectMapper.readerFor(new TypeReference<List<J>>() {}).readValue(json);
+        } catch (JacksonException e) {
             throw new JsonRenderException("Unable to serialize as JSON", e);
         }
     }
@@ -152,18 +131,11 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a sorted set of parsed elements
      */
     @SuppressWarnings({"UnusedReturnValue"})
-    default Set<J> fromJsonArrayUnique(String json, @SuppressWarnings("unused")
-    Class<J> type)
-    {
+    default Set<J> fromJsonArrayUnique(String json, @SuppressWarnings("unused") Class<J> type) {
         ObjectMapper objectMapper = ObjectMapperBinder.getObjectMapper();
-        try
-        {
-            return objectMapper.readerFor(new TypeReference<TreeSet<J>>()
-                    {
-                    })
-                    .readValue(json);
-        } catch (JacksonException e)
-        {
+        try {
+            return objectMapper.readerFor(new TypeReference<TreeSet<J>>() {}).readValue(json);
+        } catch (JacksonException e) {
             throw new JsonRenderException("Unable to serialize as JSON", e);
         }
     }
@@ -177,12 +149,9 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return the parsed instance
      * @throws IOException when the stream cannot be read or parsed
      */
-    static <T> T From(InputStream file, Class<T> clazz) throws IOException
-    {
-        return getJsonObjectReader().forType(clazz)
-                .readValue(file);
+    static <T> T From(InputStream file, Class<T> clazz) throws IOException {
+        return getJsonObjectReader().forType(clazz).readValue(file);
     }
-
 
     /**
      * Reads a JSON value from a file.
@@ -193,10 +162,8 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return the parsed instance
      * @throws IOException when the file cannot be read or parsed
      */
-    static <T> T From(File file, Class<T> clazz) throws IOException
-    {
-        return getJsonObjectReader().forType(clazz)
-                .readValue(file);
+    static <T> T From(File file, Class<T> clazz) throws IOException {
+        return getJsonObjectReader().forType(clazz).readValue(file);
     }
 
     /**
@@ -208,10 +175,8 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return the parsed instance
      * @throws IOException when the reader cannot be read or parsed
      */
-    static <T> T From(Reader file, Class<T> clazz) throws IOException
-    {
-        return getJsonObjectReader().forType(clazz)
-                .readValue(file);
+    static <T> T From(Reader file, Class<T> clazz) throws IOException {
+        return getJsonObjectReader().forType(clazz).readValue(file);
     }
 
     /**
@@ -219,8 +184,7 @@ public interface IJsonRepresentation<J> extends Serializable
      *
      * @return the shared object mapper
      */
-    static ObjectMapper getObjectMapper()
-    {
+    static ObjectMapper getObjectMapper() {
         return ObjectMapperBinder.getObjectMapper();
     }
 
@@ -229,9 +193,9 @@ public interface IJsonRepresentation<J> extends Serializable
      *
      * @return a configured reader
      */
-    static ObjectReader getJsonObjectReader()
-    {
-        return ObjectMapperBinder.getObjectMapper().reader()
+    static ObjectReader getJsonObjectReader() {
+        return ObjectMapperBinder.getObjectMapper()
+                .reader()
                 .with(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
                 .with(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
                 .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -246,10 +210,8 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return the parsed instance
      * @throws IOException when the content cannot be parsed
      */
-    static <T> T From(String content, Class<T> clazz) throws IOException
-    {
-        return getJsonObjectReader().forType(clazz)
-                .readValue(content);
+    static <T> T From(String content, Class<T> clazz) throws IOException {
+        return getJsonObjectReader().forType(clazz).readValue(content);
     }
 
     /**
@@ -261,15 +223,11 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return the parsed instance
      * @throws IOException when the URL cannot be read or parsed
      */
-    static <T> T From(URL content, Class<T> clazz) throws IOException
-    {
-        try (InputStream stream = content.openStream())
-        {
-            return getJsonObjectReader().forType(clazz)
-                    .readValue(stream);
+    static <T> T From(URL content, Class<T> clazz) throws IOException {
+        try (InputStream stream = content.openStream()) {
+            return getJsonObjectReader().forType(clazz).readValue(stream);
         }
     }
-
 
     /**
      * Reads a JSON array from an input stream into a list.
@@ -280,17 +238,11 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a list of parsed elements
      * @throws JsonRenderException when the stream cannot be read or parsed
      */
-    static <T> List<T> fromToList(InputStream file, Class<T> clazz)
-    {
+    static <T> List<T> fromToList(InputStream file, Class<T> clazz) {
         T list = null;
-        try
-        {
-            list = ObjectMapperBinder.getObjectMapper()
-                    .reader()
-                    .forType(clazz)
-                    .readValue(file);
-        } catch (JacksonException e)
-        {
+        try {
+            list = ObjectMapperBinder.getObjectMapper().reader().forType(clazz).readValue(file);
+        } catch (JacksonException e) {
             throw new JsonRenderException("Unable to read the input stream ", e);
         }
         ArrayList<T> lists = new ArrayList<>();
@@ -307,15 +259,10 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a list of parsed elements
      * @throws IOException when the URL cannot be read or parsed
      */
-    static <T> List<T> fromToList(URL content, Class<T> clazz) throws IOException
-    {
+    static <T> List<T> fromToList(URL content, Class<T> clazz) throws IOException {
         T list;
-        try (InputStream stream = content.openStream())
-        {
-            list = ObjectMapperBinder.getObjectMapper()
-                    .reader()
-                    .forType(clazz)
-                    .readValue(stream);
+        try (InputStream stream = content.openStream()) {
+            list = ObjectMapperBinder.getObjectMapper().reader().forType(clazz).readValue(stream);
         }
         ArrayList<T> lists = new ArrayList<>();
         lists.addAll(Arrays.asList((T[]) list));
@@ -331,12 +278,8 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a list of parsed elements
      * @throws IOException when the file cannot be read or parsed
      */
-    static <T> List<T> fromToList(File file, Class<T> clazz) throws IOException
-    {
-        T list = ObjectMapperBinder.getObjectMapper()
-                .reader()
-                .forType(clazz)
-                .readValue(file);
+    static <T> List<T> fromToList(File file, Class<T> clazz) throws IOException {
+        T list = ObjectMapperBinder.getObjectMapper().reader().forType(clazz).readValue(file);
         ArrayList<T> lists = new ArrayList<>();
         lists.addAll(Arrays.asList((T[]) list));
         return lists;
@@ -351,12 +294,8 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a list of parsed elements
      * @throws IOException when the reader cannot be read or parsed
      */
-    static <T> List<T> fromToList(Reader file, Class<T> clazz) throws IOException
-    {
-        T list = ObjectMapperBinder.getObjectMapper()
-                .reader()
-                .forType(clazz)
-                .readValue(file);
+    static <T> List<T> fromToList(Reader file, Class<T> clazz) throws IOException {
+        T list = ObjectMapperBinder.getObjectMapper().reader().forType(clazz).readValue(file);
         ArrayList<T> lists = new ArrayList<>();
         lists.addAll(Arrays.asList((T[]) list));
         return lists;
@@ -371,15 +310,10 @@ public interface IJsonRepresentation<J> extends Serializable
      * @return a list of parsed elements
      * @throws IOException when the content cannot be parsed
      */
-    static <T> List<T> fromToList(String content, Class<T> clazz) throws IOException
-    {
-        T list = ObjectMapperBinder.getObjectMapper()
-                .reader()
-                .forType(clazz)
-                .readValue(content);
+    static <T> List<T> fromToList(String content, Class<T> clazz) throws IOException {
+        T list = ObjectMapperBinder.getObjectMapper().reader().forType(clazz).readValue(content);
         ArrayList<T> lists = new ArrayList<>();
         lists.addAll(Arrays.asList((T[]) list));
         return lists;
     }
-
 }

@@ -13,11 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * Validates the Jackson 3 migration of the JSON representation layer at runtime
  * (round-trip serialization/deserialization, custom date handling, and null omission).
  */
-class JsonRepresentationTest
-{
+class JsonRepresentationTest {
     @Test
-    void roundTripPreservesScalarsCollectionsAndDates()
-    {
+    void roundTripPreservesScalarsCollectionsAndDates() {
         SamplePojo p = new SamplePojo();
         p.setName("hello");
         p.setCount(5);
@@ -40,8 +38,7 @@ class JsonRepresentationTest
     }
 
     @Test
-    void localDateSerializesUsingConfiguredPattern()
-    {
+    void localDateSerializesUsingConfiguredPattern() {
         SamplePojo p = new SamplePojo();
         p.setDate(LocalDate.of(2026, 6, 25));
         String json = p.toJson(true);
@@ -49,8 +46,7 @@ class JsonRepresentationTest
     }
 
     @Test
-    void compactOutputHasNoIndentation()
-    {
+    void compactOutputHasNoIndentation() {
         SamplePojo p = new SamplePojo();
         p.setName("x");
         String tiny = p.toJson(true);
@@ -58,8 +54,7 @@ class JsonRepresentationTest
     }
 
     @Test
-    void nullPropertiesAreOmitted()
-    {
+    void nullPropertiesAreOmitted() {
         SamplePojo p = new SamplePojo();
         p.setCount(1);
         String json = p.toJson(true);
@@ -67,12 +62,10 @@ class JsonRepresentationTest
     }
 
     @Test
-    void staticFromStringParsesLeniently() throws Exception
-    {
+    void staticFromStringParsesLeniently() throws Exception {
         String json = "{\"name\":\"abc\",\"count\":\"3\"}";
         SamplePojo p = IJsonRepresentation.From(json, SamplePojo.class);
         assertEquals("abc", p.getName());
         assertEquals(3, p.getCount());
     }
 }
-

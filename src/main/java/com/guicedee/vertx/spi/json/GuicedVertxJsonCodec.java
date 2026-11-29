@@ -31,8 +31,7 @@ import java.util.Map;
  * {@link Object}, raw {@link Map}/{@link List} results are wrapped into
  * {@link JsonObject}/{@link JsonArray}.
  */
-public class GuicedVertxJsonCodec implements JsonCodec
-{
+public class GuicedVertxJsonCodec implements JsonCodec {
     private static volatile ObjectMapper baseMapper;
     private static volatile ObjectMapper vertxMapper;
 
@@ -45,16 +44,12 @@ public class GuicedVertxJsonCodec implements JsonCodec
      *
      * @return a Jackson 3 mapper extended with Vert.x container-type handlers
      */
-    private static ObjectMapper mapper()
-    {
+    private static ObjectMapper mapper() {
         ObjectMapper current = IJsonRepresentation.getObjectMapper();
         ObjectMapper derived = vertxMapper;
-        if (derived == null || current != baseMapper)
-        {
-            synchronized (GuicedVertxJsonCodec.class)
-            {
-                if (vertxMapper == null || current != baseMapper)
-                {
+        if (derived == null || current != baseMapper) {
+            synchronized (GuicedVertxJsonCodec.class) {
+                if (vertxMapper == null || current != baseMapper) {
                     vertxMapper = current.rebuild()
                             .addModule(new GuicedVertxJsonModule())
                             .build();
@@ -68,71 +63,53 @@ public class GuicedVertxJsonCodec implements JsonCodec
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T> T fromString(String json, Class<T> clazz) throws DecodeException
-    {
-        try
-        {
+    public <T> T fromString(String json, Class<T> clazz) throws DecodeException {
+        try {
             T value = mapper().readValue(json, clazz);
             return clazz == Object.class ? (T) adapt(value) : value;
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new DecodeException("Failed to decode: " + e.getMessage(), e);
         }
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T> T fromBuffer(Buffer buf, Class<T> clazz) throws DecodeException
-    {
-        try
-        {
+    public <T> T fromBuffer(Buffer buf, Class<T> clazz) throws DecodeException {
+        try {
             T value = mapper().readValue(buf.getBytes(), clazz);
             return clazz == Object.class ? (T) adapt(value) : value;
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new DecodeException("Failed to decode: " + e.getMessage(), e);
         }
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T> T fromValue(Object json, Class<T> clazz)
-    {
+    public <T> T fromValue(Object json, Class<T> clazz) {
         T value = mapper().convertValue(json, clazz);
         return clazz == Object.class ? (T) adapt(value) : value;
     }
 
     @Override
-    public String toString(Object object, boolean pretty) throws EncodeException
-    {
-        try
-        {
+    public String toString(Object object, boolean pretty) throws EncodeException {
+        try {
             ObjectMapper m = mapper();
             return pretty
                     ? m.writerWithDefaultPrettyPrinter().writeValueAsString(object)
                     : m.writeValueAsString(object);
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new EncodeException("Failed to encode as JSON: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public Buffer toBuffer(Object object, boolean pretty) throws EncodeException
-    {
-        try
-        {
+    public Buffer toBuffer(Object object, boolean pretty) throws EncodeException {
+        try {
             ObjectMapper m = mapper();
-            byte[] bytes = pretty
-                    ? m.writerWithDefaultPrettyPrinter().writeValueAsBytes(object)
-                    : m.writeValueAsBytes(object);
+            byte[] bytes =
+                    pretty ? m.writerWithDefaultPrettyPrinter().writeValueAsBytes(object) : m.writeValueAsBytes(object);
             return Buffer.buffer(bytes);
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new EncodeException("Failed to encode as JSON: " + e.getMessage(), e);
         }
     }
@@ -145,20 +122,13 @@ public class GuicedVertxJsonCodec implements JsonCodec
      * @return a {@link JsonObject}/{@link JsonArray} for {@link Map}/{@link List}; otherwise the value unchanged
      */
     @SuppressWarnings("unchecked")
-    private static Object adapt(Object o)
-    {
-        if (o instanceof List<?> list)
-        {
+    private static Object adapt(Object o) {
+        if (o instanceof List<?> list) {
             return new JsonArray(list);
         }
-        if (o instanceof Map<?, ?> map)
-        {
+        if (o instanceof Map<?, ?> map) {
             return new JsonObject((Map<String, Object>) map);
         }
         return o;
     }
 }
-
-
-
-

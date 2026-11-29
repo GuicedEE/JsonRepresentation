@@ -10,23 +10,18 @@ import java.time.format.DateTimeFormatter;
 /**
  * Serializes {@link OffsetTime} values as ISO-8601 offset time strings.
  */
-public class OffsetTimeSerializer
-		extends ValueSerializer<OffsetTime>
-{
-	public OffsetTimeSerializer()
-	{
-	}
+public class OffsetTimeSerializer extends ValueSerializer<OffsetTime> {
+    public OffsetTimeSerializer() {}
 
-	/**
-	 * Writes the offset time as an ISO-8601 string.
-	 *
-	 * @param value the offset time to serialize
-	 * @param generator the JSON generator
-	 * @param provider the serializer provider
-	 */
-	@Override
-	public void serialize(OffsetTime value, JsonGenerator generator, SerializationContext provider)
-	{
-		generator.writeString(DateTimeFormatter.ISO_OFFSET_TIME.format(value));
-	}
+    /**
+     * Writes the offset time as an ISO-8601 string.
+     *
+     * @param value the offset time to serialize
+     * @param generator the JSON generator
+     * @param provider the serializer provider
+     */
+    @Override
+    public void serialize(OffsetTime value, JsonGenerator generator, SerializationContext provider) {
+        generator.writeString(DateTimeFormatter.ISO_OFFSET_TIME.format(value));
+    }
 }

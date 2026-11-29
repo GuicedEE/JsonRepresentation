@@ -1,4 +1,5 @@
 package com.guicedee.modules.services.jsonrepresentation.json;
+
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.ValueSerializer;
 import tools.jackson.databind.SerializationContext;
@@ -9,12 +10,10 @@ import java.time.format.DateTimeFormatter;
 /**
  * Serializes {@link LocalDate} values using a configurable date pattern.
  */
-public class LocalDateSerializer
-        extends ValueSerializer<LocalDate> {
+public class LocalDateSerializer extends ValueSerializer<LocalDate> {
     public static String LocalDateFormat = "yyyy-MM-dd";
 
-    public LocalDateSerializer() {
-    }
+    public LocalDateSerializer() {}
 
     /**
      * Writes the date as a formatted string.
@@ -27,17 +26,15 @@ public class LocalDateSerializer
     public void serialize(LocalDate value, JsonGenerator generator, SerializationContext provider) {
         generator.writeString(convert(value));
     }
-    
+
     /**
      * Converts a date to a string using {@link #LocalDateFormat}.
      *
      * @param value the date to convert
      * @return the formatted string, or null when input is null
      */
-    public String convert(LocalDate value)
-    {
-        if (value == null)
-        {
+    public String convert(LocalDate value) {
+        if (value == null) {
             return null;
         }
         return value.format(DateTimeFormatter.ofPattern(LocalDateFormat));
