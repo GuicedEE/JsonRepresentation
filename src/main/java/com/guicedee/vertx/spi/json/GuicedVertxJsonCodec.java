@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Vert.x {@link JsonCodec} implementation backed by the GuicedEE-configured
+ * Vert.x {@link JsonCodec} implementation backed by the Guiced-configured
  * Jackson 3 ({@code tools.jackson}) {@link ObjectMapper}.
  * <p>
  * Vert.x 5.1 ships a multi-release {@code JacksonFactory} that prefers a Jackson 2
@@ -24,7 +24,7 @@ import java.util.Map;
  * {@code "Mapping <type> is not available without Jackson Databind on the classpath"}.
  * <p>
  * Registering this codec (via {@link GuicedVertxJsonFactory}) makes Vert.x route all of
- * its JSON through the same Jackson 3 mapper GuicedEE uses everywhere else, keeping
+ * its JSON through the same Jackson 3 mapper Guiced uses everywhere else, keeping
  * serialization consistent and avoiding the Jackson 2 fallback entirely.
  * <p>
  * The behaviour mirrors Vert.x's own {@code DatabindCodec}: when the requested type is
@@ -37,7 +37,7 @@ public class GuicedVertxJsonCodec implements JsonCodec
     private static volatile ObjectMapper vertxMapper;
 
     /**
-     * Returns the Vert.x-aware mapper derived from the shared GuicedEE mapper.
+     * Returns the Vert.x-aware mapper derived from the shared Guiced mapper.
      * <p>
      * The shared mapper may be rebuilt at runtime (e.g. when plugins register extra
      * Jackson modules), so the derived mapper is rebuilt whenever the underlying shared

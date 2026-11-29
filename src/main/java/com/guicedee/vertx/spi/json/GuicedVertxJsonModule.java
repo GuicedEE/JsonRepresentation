@@ -16,12 +16,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Jackson 3 module that teaches the shared GuicedEE {@code ObjectMapper} how to
+ * Jackson 3 module that teaches the shared Guiced {@code ObjectMapper} how to
  * (de)serialize Vert.x container types so the mapper can act as the backing codec
  * for Vert.x's JSON facility.
  * <p>
  * Vert.x normally registers these handlers on its own internal mapper via its
- * {@code VertxModule}; because GuicedEE supplies its own {@code tools.jackson}
+ * {@code VertxModule}; because Guiced supplies its own {@code tools.jackson}
  * {@link tools.jackson.databind.ObjectMapper} to Vert.x (via the registered
  * {@code JsonFactory}), the equivalent handlers are registered here.
  * <ul>

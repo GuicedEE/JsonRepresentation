@@ -22,7 +22,7 @@ public final class CoreJsonMixins {
         try {
             builder.addMixIn(Class.forName("com.guicedee.vertx.VertxEventPublisher", false, loader), Publisher.class);
         } catch (ClassNotFoundException absent) {
-            // The representation library also works without the GuicedEE Vert.x integration.
+            // The representation library also works without the Guiced Vert.x integration.
         }
     }
 }

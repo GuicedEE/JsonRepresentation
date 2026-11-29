@@ -5,14 +5,14 @@ import io.vertx.core.spi.json.JsonCodec;
 
 /**
  * Vert.x {@link JsonFactory} SPI provider that supplies a {@link GuicedVertxJsonCodec}
- * backed by the GuicedEE Jackson 3 ({@code tools.jackson}) mapper.
+ * backed by the Guiced Jackson 3 ({@code tools.jackson}) mapper.
  * <p>
  * Vert.x selects the registered {@link JsonFactory} with the <em>lowest</em>
  * {@link #order()} (see {@code io.vertx.core.spi.Utils#load()}); the default
  * {@code JacksonFactory} uses {@link Integer#MAX_VALUE}. Returning
  * {@link Integer#MIN_VALUE} therefore guarantees this factory wins, so all Vert.x
  * JSON ({@code Json.encode}/{@code decode}, {@code JsonObject.mapTo}/{@code mapFrom},
- * event-bus payloads, etc.) flows through GuicedEE's Jackson 3 mapper.
+ * event-bus payloads, etc.) flows through Guiced's Jackson 3 mapper.
  * <p>
  * Registered via {@code provides io.vertx.core.spi.JsonFactory} in {@code module-info}
  * (JPMS) and {@code META-INF/services} (class-path) so it is discovered by the
@@ -39,7 +39,7 @@ public class GuicedVertxJsonFactory implements JsonFactory
     }
 
     /**
-     * @return the GuicedEE Jackson 3 backed codec
+     * @return the Guiced Jackson 3 backed codec
      */
     @Override
     public JsonCodec codec()

@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Verifies that Jackson object-identity and reference annotations behave correctly
- * under the GuicedEE Jackson 3 mapper configuration (field visibility ANY,
+ * under the Guiced Jackson 3 mapper configuration (field visibility ANY,
  * getter/setter NONE, NON_NULL inclusion).
  * <p>
  * Covers:
