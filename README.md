@@ -29,7 +29,7 @@ This library is opt-in. GuicedEE core does not depend on Jackson. Adding the lib
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("guiced.net.representations:json-representation:2.6.0")
+implementation("guiced.net.representations:json-representation:2.7.0-SNAPSHOT")
 ```
 </details>
 
