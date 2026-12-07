@@ -32,8 +32,13 @@ import java.util.Map;
  * {@link JsonObject}/{@link JsonArray}.
  */
 public class GuicedVertxJsonCodec implements JsonCodec {
-    private static volatile ObjectMapper baseMapper;
-    private static volatile ObjectMapper vertxMapper;
+    private record CachedMapper(ObjectMapper base, ObjectMapper derived) {}
+
+    private static volatile CachedMapper cachedMapper;
+
+    public static synchronized void clearCachedMapper() {
+        cachedMapper = null;
+    }
 
     /**
      * Returns the Vert.x-aware mapper derived from the shared Guiced mapper.
@@ -46,19 +51,20 @@ public class GuicedVertxJsonCodec implements JsonCodec {
      */
     private static ObjectMapper mapper() {
         ObjectMapper current = IJsonRepresentation.getObjectMapper();
-        ObjectMapper derived = vertxMapper;
-        if (derived == null || current != baseMapper) {
-            synchronized (GuicedVertxJsonCodec.class) {
-                if (vertxMapper == null || current != baseMapper) {
-                    vertxMapper = current.rebuild()
-                            .addModule(new GuicedVertxJsonModule())
-                            .build();
-                    baseMapper = current;
-                }
-                derived = vertxMapper;
+        CachedMapper cached = cachedMapper;
+        if (cached != null && cached.base() == current) return cached.derived();
+
+        synchronized (GuicedVertxJsonCodec.class) {
+            current = IJsonRepresentation.getObjectMapper();
+            cached = cachedMapper;
+            if (cached == null || cached.base() != current) {
+                cached = new CachedMapper(current, current.rebuild()
+                        .addModule(new GuicedVertxJsonModule())
+                        .build());
+                cachedMapper = cached;
             }
+            return cached.derived();
         }
-        return derived;
     }
 
     @Override

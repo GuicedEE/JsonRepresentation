@@ -6,6 +6,8 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.guicedee.client.services.lifecycle.IGuiceModule;
+import com.guicedee.client.services.lifecycle.IGuicePreStartup;
+import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
 import com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys;
 import com.guicedee.modules.services.jsonrepresentation.json.LaxJsonModule;
 
@@ -23,6 +25,8 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
+import io.vertx.core.Future;
+import java.util.List;
 
 import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.DefaultObjectMapper;
 import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.JavaScriptObjectWriter;
@@ -35,7 +39,8 @@ import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.
  * {@link JsonMapper.Builder} at construction time.
  */
 @Log
-public class ObjectMapperBinder extends AbstractModule implements IGuiceModule<ObjectMapperBinder> {
+public class ObjectMapperBinder extends AbstractModule implements IGuiceModule<ObjectMapperBinder>,
+        IGuicePreStartup<ObjectMapperBinder>, IGuicePreDestroy<ObjectMapperBinder> {
 
     /**
      * Maximum allowed string length for JSON parsing (default 250 MB).
@@ -51,16 +56,54 @@ public class ObjectMapperBinder extends AbstractModule implements IGuiceModule<O
     public static boolean singleton = true;
 
     @Getter
-    private static ObjectMapper objectMapper = buildMapper(true, true);
+    private static volatile ObjectMapper objectMapper = buildMapper(true, true);
 
     @Getter
-    private static ObjectMapper javaScriptObjectMapper = buildMapper(false, false);
+    private static volatile ObjectMapper javaScriptObjectMapper = buildMapper(false, false);
+    private static ObjectMapper callerMapper;
+    private static ObjectMapper callerJavaScriptMapper;
+
+    @Override
+    public List<Future<Boolean>> onStartup() {
+        synchronized (ObjectMapperBinder.class) {
+            if (callerMapper == null) {
+                callerMapper = objectMapper;
+                callerJavaScriptMapper = javaScriptObjectMapper;
+                objectMapper = callerMapper.rebuild().build();
+                javaScriptObjectMapper = callerJavaScriptMapper.rebuild().build();
+            }
+        }
+        return List.of(Future.succeededFuture(true));
+    }
+
+    @Override
+    public void onDestroy() {
+        synchronized (ObjectMapperBinder.class) {
+            if (callerMapper != null) {
+                objectMapper = callerMapper;
+                javaScriptObjectMapper = callerJavaScriptMapper;
+                callerMapper = null;
+                callerJavaScriptMapper = null;
+            }
+        }
+        com.guicedee.vertx.spi.json.GuicedVertxJsonCodec.clearCachedMapper();
+    }
+
+    @Override
+    public Integer sortOrder() {
+        return Integer.MIN_VALUE;
+    }
+
+    @Override
+    public Integer shutdownSortOrder() {
+        return Integer.MAX_VALUE;
+    }
 
     /**
      * Registers an additional Jackson {@link tools.jackson.databind.JacksonModule} onto the shared
      * mappers. Jackson 3 mappers are immutable, so this rebuilds the shared instances with the
-     * extra module applied. Intended to be called during startup (e.g. by plugins that contribute
-     * custom (de)serializers); callers obtaining a mapper afterwards via
+     * extra module applied. Modules registered during a Guiced lifecycle are released at its end.
+     * Modules registered before startup remain part of the caller's baseline. Callers obtaining a mapper via
      * {@link #getObjectMapper()} receive the reconfigured instance.
      *
      * @param module the Jackson module to add

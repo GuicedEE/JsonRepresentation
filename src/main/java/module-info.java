@@ -1,4 +1,6 @@
 import com.guicedee.client.services.lifecycle.IGuiceModule;
+import com.guicedee.client.services.lifecycle.IGuicePreStartup;
+import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
 
 /**
  * Provides JSON representation utilities, Jackson configuration, and Guice bindings
@@ -19,6 +21,10 @@ module com.guicedee.jsonrepresentation {
     requires static jakarta.inject;
 
     provides IGuiceModule with
+            com.guicedee.modules.services.jsonrepresentation.implementations.ObjectMapperBinder;
+    provides IGuicePreStartup with
+            com.guicedee.modules.services.jsonrepresentation.implementations.ObjectMapperBinder;
+    provides IGuicePreDestroy with
             com.guicedee.modules.services.jsonrepresentation.implementations.ObjectMapperBinder;
     provides com.guicedee.client.services.IJsonCodec with
             com.guicedee.modules.services.jsonrepresentation.implementations.JacksonJsonCodec;
