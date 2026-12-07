@@ -18,6 +18,8 @@ Built on [Jackson Databind](https://github.com/FasterXML/jackson-databind) · JP
 
 This library is opt-in. Guiced core does not depend on Jackson. Adding the library activates its client `IJsonCodec`, Guice mapper bindings and Vert.x `JsonFactory` providers through SPI on both the module path and classpath. No scanning or enable flag is needed. See [activation, alternative providers and migration](../../client/JSON_OPT_IN.md).
 
+Jackson 3 supplies the Guiced JSON codec. The runtime dependencies also make Eclipse Yasson and Eclipse Parsson available through the standard Jakarta JSON-B and JSON-P service interfaces. Applications can call `JsonbBuilder.create()` when they explicitly need JSON-B.
+
 ```xml
 <dependency>
   <groupId>guiced.net.representations</groupId>
