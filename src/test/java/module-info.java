@@ -5,6 +5,15 @@ module com.guicedee.jsonrepresentation.test {
     requires tools.jackson.databind;
     requires com.fasterxml.jackson.annotation;
 
+    uses com.guicedee.client.services.IJsonCodec;
+    uses com.guicedee.client.services.lifecycle.IGuiceModule;
+    uses com.guicedee.client.services.lifecycle.IGuicePreStartup;
+    uses com.guicedee.client.services.lifecycle.IGuicePreDestroy;
+
+    exports com.guicedee.modules.services.jsonrepresentation.test.reset;
+
+    opens com.guicedee.modules.services.jsonrepresentation.test.reset to
+            tools.jackson.databind;
     opens com.guicedee.modules.services.jsonrepresentation.test to
             org.junit.platform.commons,
             tools.jackson.databind;
