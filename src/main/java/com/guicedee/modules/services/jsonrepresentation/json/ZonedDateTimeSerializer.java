@@ -11,8 +11,6 @@ import java.time.format.DateTimeFormatter;
  * Serializes zoned date-time values using ISO-8601 format.
  */
 public class ZonedDateTimeSerializer extends ValueSerializer<LocalDateTime> {
-    public ZonedDateTimeSerializer() {}
-
     /**
      * Writes the date-time as an ISO-8601 zoned date-time string.
      *

@@ -11,8 +11,6 @@ import java.time.format.DateTimeFormatter;
  * Serializes {@link OffsetDateTime} values as ISO-8601 offset date-time strings.
  */
 public class OffsetDateTimeSerializer extends ValueSerializer<OffsetDateTime> {
-    public OffsetDateTimeSerializer() {}
-
     /**
      * Writes the offset date-time as an ISO-8601 string.
      *

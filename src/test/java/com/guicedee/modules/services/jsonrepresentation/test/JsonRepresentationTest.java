@@ -1,11 +1,22 @@
 package com.guicedee.modules.services.jsonrepresentation.test;
 
 import com.guicedee.modules.services.jsonrepresentation.IJsonRepresentation;
+import com.guicedee.modules.services.jsonrepresentation.json.LocalDateTimeDeserializer;
+import com.guicedee.modules.services.jsonrepresentation.json.StringToBoolean;
+import com.guicedee.modules.services.jsonrepresentation.json.StringToCharacterSet;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -62,10 +73,97 @@ class JsonRepresentationTest {
     }
 
     @Test
-    void staticFromStringParsesLeniently() throws Exception {
+    void staticFromStringParsesLeniently() throws IOException {
         String json = "{\"name\":\"abc\",\"count\":\"3\"}";
         SamplePojo p = IJsonRepresentation.From(json, SamplePojo.class);
         assertEquals("abc", p.getName());
         assertEquals(3, p.getCount());
+    }
+
+    @Test
+    void sharedMapperPreservesLenientInputAndEscapesNonAsciiOutput() throws IOException {
+        SamplePojo parsed = IJsonRepresentation.From("{name:'caf\u00e9\t'}", SamplePojo.class);
+
+        assertEquals("caf\u00e9\t", parsed.getName());
+        assertTrue(parsed.toJson(true).contains("\"name\":\"caf\\u00E9\\t\""));
+    }
+
+    @Test
+    void relaxedScalarsKeepBoxedNullsAndPrimitiveDefaults() {
+        var mapper = IJsonRepresentation.getObjectMapper();
+
+        assertEquals(Boolean.TRUE, mapper.readValue("\" YES \"", Boolean.class));
+        assertEquals(Boolean.FALSE, mapper.readValue("\"off\"", Boolean.class));
+        assertNull(new StringToBoolean().convert(""));
+        boolean original = StringToBoolean.nullable;
+        try {
+            StringToBoolean.nullable = true;
+            assertNull(mapper.readValue("\"unknown\"", Boolean.class));
+            assertFalse(mapper.readValue("\"unknown\"", boolean.class));
+
+            StringToBoolean.nullable = false;
+            assertEquals(Boolean.FALSE, mapper.readValue("\"unknown\"", Boolean.class));
+        } finally {
+            StringToBoolean.nullable = original;
+        }
+        assertNull(mapper.readValue("\"\"", Integer.class));
+        assertEquals(0, mapper.readValue("\"\"", int.class));
+        assertEquals(-12, mapper.readValue("\"-12.9\"", int.class));
+    }
+
+    @Test
+    void escapeDecodingPreservesCharacterOrderAndLegacyFallbacks() {
+        assertEquals(List.of('a', '\t', 'b', 'A', 'c', '\\', '$', 'q'),
+                readCharacterSet("a\\tb\\101\\uu+0063a\\\\\\$\\q\\"));
+        assertEquals(List.of('u', '1', '2', '%', '6'), readCharacterSet("\\u12\\456"));
+    }
+
+    private static List<Character> readCharacterSet(String value) {
+        var mapper = IJsonRepresentation.getObjectMapper();
+        var json = mapper.createObjectNode().put("characters", value);
+        return List.copyOf(mapper.treeToValue(json, CharacterSetFixture.class).characters);
+    }
+
+    static class CharacterSetFixture {
+        @JsonDeserialize(using = StringToCharacterSet.class)
+        Set<Character> characters;
+    }
+
+    @Test
+    void localDateTimeTriesFallbackPatternsAndKeepsPayloadsOutOfDiagnostics() {
+        var mapper = IJsonRepresentation.getObjectMapper();
+        assertEquals(LocalDateTime.of(2026, 6, 25, 0, 0),
+                mapper.readValue("\"2026-06-25\"", LocalDateTime.class));
+        assertEquals(LocalTime.of(10, 30), mapper.readValue("\"2026-06-25T10:30:00\"", LocalTime.class));
+
+        String invalid = "invalid date payload";
+        Logger logger = Logger.getLogger(LocalDateTimeDeserializer.class.getName());
+        List<LogRecord> records = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                records.add(record);
+            }
+
+            @Override
+            public void flush() {
+                // Records are captured immediately in memory.
+            }
+
+            @Override
+            public void close() {
+                // The handler owns no external resources.
+            }
+        };
+        logger.addHandler(handler);
+        try {
+            assertNull(mapper.readValue(mapper.writeValueAsString(invalid), LocalDateTime.class));
+            assertEquals(1, records.size());
+            assertFalse(records.getFirst().getMessage().contains(invalid));
+            assertNull(records.getFirst().getParameters());
+            assertNull(records.getFirst().getThrown());
+        } finally {
+            logger.removeHandler(handler);
+        }
     }
 }

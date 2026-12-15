@@ -11,8 +11,6 @@ import java.time.format.DateTimeFormatter;
  * Serializes {@link Instant} values as ISO-8601 strings.
  */
 public class InstantSerializer extends ValueSerializer<Instant> {
-    public InstantSerializer() {}
-
     /**
      * Writes the instant as an ISO-8601 string.
      *

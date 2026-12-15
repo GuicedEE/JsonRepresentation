@@ -60,7 +60,7 @@ public class OffsetTimeDeserializer extends ValueDeserializer<OffsetTime> {
             try {
                 time = OffsetTime.parse(value, format);
                 break;
-            } catch (DateTimeParseException dtpe) {
+            } catch (DateTimeParseException _) {
                 // try the next one
             }
         }

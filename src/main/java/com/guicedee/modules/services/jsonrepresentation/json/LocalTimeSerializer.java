@@ -20,8 +20,6 @@ public class LocalTimeSerializer extends ValueSerializer<LocalTime> {
         DateTimeFormatter.ofPattern("HHmm"),
     };
 
-    public LocalTimeSerializer() {}
-
     /**
      * Writes the time as a formatted string.
      *

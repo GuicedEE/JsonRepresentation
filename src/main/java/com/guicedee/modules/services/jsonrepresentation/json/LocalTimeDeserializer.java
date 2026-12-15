@@ -40,18 +40,13 @@ public class LocalTimeDeserializer extends ValueDeserializer<LocalTime> {
         if (Strings.isNullOrEmpty(value) || STRING_NULL.equalsIgnoreCase(value) || STRING_0.equals(value)) {
             return null;
         }
-        LocalTime time = null;
         for (DateTimeFormatter format : formats) {
             try {
-                time = LocalTime.parse(value, format);
-                if (time != null) {
-                    break;
-                }
-            } catch (DateTimeParseException p) {
-
+                return LocalTime.parse(value, format);
+            } catch (DateTimeParseException _) {
+                // Try the next configured format.
             }
         }
-
-        return time;
+        return null;
     }
 }

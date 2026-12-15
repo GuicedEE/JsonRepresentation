@@ -116,11 +116,12 @@ public class StaticStrings {
     /**
      * Default Medium text for Latin
      */
-    public static final String MediumLatin =
-            "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Libero laboriosam dolor perspiciatis omnis\n "
-                    + "exercitationem. Beatae, officia pariatur? Est cum veniam excepturi. Maiores praesentium, porro voluptas\n"
-                    + " dicta, \n"
-                    + "debitis...\n";
+    public static final String MediumLatin = """
+            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Libero laboriosam dolor perspiciatis omnis
+             exercitationem. Beatae, officia pariatur? Est cum veniam excepturi. Maiores praesentium, porro voluptas
+             dicta,\s
+            debitis...
+            """;
 
     public static final char CHAR_SPACE = ' ';
     public static final char CHAR_DOT = '.';

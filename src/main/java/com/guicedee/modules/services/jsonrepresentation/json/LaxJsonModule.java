@@ -9,8 +9,14 @@ import com.guicedee.modules.services.jsonrepresentation.json.mapkeys.LocalDateDe
 import com.guicedee.modules.services.jsonrepresentation.json.mapkeys.LocalDateTimeDeserializerKey;
 import com.guicedee.modules.services.jsonrepresentation.json.mapkeys.OffsetDateTimeDeserializerKey;
 
-import java.io.IOException;
-import java.time.*;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.OffsetTime;
+import java.time.ZonedDateTime;
 
 /**
  * Jackson module that registers relaxed serializers and deserializers for
@@ -23,23 +29,19 @@ public class LaxJsonModule extends SimpleModule {
     public LaxJsonModule() {
         super("GuicedTimeHandler", Version.unknownVersion());
 
+        StringToBool primitiveBoolean = new StringToBool();
+        StringToIntRelaxed primitiveInteger = new StringToIntRelaxed();
         addDeserializer(Boolean.class, new StringToBoolean())
-                .addDeserializer(boolean.class, new ValueDeserializer() {
+                .addDeserializer(boolean.class, new ValueDeserializer<Boolean>() {
                     @Override
-                    public Object deserialize(JsonParser p, DeserializationContext ctxt) {
-                        return new StringToBool().deserialize(p, ctxt);
+                    public Boolean deserialize(JsonParser p, DeserializationContext ctxt) {
+                        return primitiveBoolean.convert(p.getValueAsString());
                     }
                 })
-                .addDeserializer(int.class, new ValueDeserializer() {
+                .addDeserializer(int.class, new ValueDeserializer<Integer>() {
                     @Override
-                    public Object deserialize(JsonParser p, DeserializationContext ctxt) {
-                        return new StringToIntRelaxed().deserialize(p, ctxt);
-                    }
-                })
-                .addDeserializer(Integer.class, new ValueDeserializer() {
-                    @Override
-                    public Object deserialize(JsonParser p, DeserializationContext ctxt) {
-                        return new StringToIntegerRelaxed().deserialize(p, ctxt);
+                    public Integer deserialize(JsonParser p, DeserializationContext ctxt) {
+                        return primitiveInteger.convert(p.getValueAsString());
                     }
                 })
                 .addDeserializer(Duration.class, new StringToDurationTimeSeconds())

@@ -8,7 +8,9 @@ import java.text.NumberFormat;
 import java.time.Duration;
 
 import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_EMPTY;
-import static java.time.temporal.ChronoUnit.*;
+import static java.time.temporal.ChronoUnit.HOURS;
+import static java.time.temporal.ChronoUnit.MINUTES;
+import static java.time.temporal.ChronoUnit.SECONDS;
 
 /**
  * Serializes a {@link Duration} to a compact HHMMSS-style integer value.

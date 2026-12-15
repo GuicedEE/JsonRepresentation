@@ -63,7 +63,7 @@ public class ZonedDateTimeDeserializer extends ValueDeserializer<ZonedDateTime> 
             try {
                 time = ZonedDateTime.parse(value, format);
                 break;
-            } catch (DateTimeParseException dtpe) {
+            } catch (DateTimeParseException _) {
                 // try the next one
             }
         }

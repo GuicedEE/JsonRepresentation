@@ -11,7 +11,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoField;
-import java.util.logging.Level;
 
 import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.*;
 
@@ -135,20 +134,17 @@ public class LocalDateTimeDeserializer extends ValueDeserializer<LocalDateTime> 
         if ("+1000000000-01-01T00:00:00.00000000".equals(value)) {
             return LocalDateTime.MIN;
         }
-        LocalDateTime time = null;
         for (DateTimeFormatter format : formats) {
+            if (format == null) {
+                continue;
+            }
             try {
-                time = LocalDateTime.parse(value, format);
-                break;
-            } catch (DateTimeParseException dtpe) {
+                return LocalDateTime.parse(value, format);
+            } catch (DateTimeParseException _) {
                 // try the next one
-            } catch (Exception dtpe) {
-                dtpe.printStackTrace();
             }
         }
-        if (time == null) {
-            log.log(Level.WARNING, "Unable to determine local date time from string - [" + value + "]");
-        }
-        return time;
+        log.warning("Unable to parse local date-time");
+        return null;
     }
 }

@@ -8,7 +8,7 @@ import com.google.common.base.Strings;
 /**
  * Lenient primitive integer deserializer that accepts numeric strings with decimals.
  */
-public class StringToIntRelaxed extends ValueDeserializer {
+public class StringToIntRelaxed extends ValueDeserializer<Object> {
     /**
      * Deserializes a primitive integer from a JSON scalar value.
      *

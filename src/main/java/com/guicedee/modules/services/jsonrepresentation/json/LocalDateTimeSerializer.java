@@ -13,8 +13,6 @@ import java.time.format.DateTimeFormatter;
 public class LocalDateTimeSerializer extends ValueSerializer<LocalDateTime> {
     public static String LocalDateTimeFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSS";
 
-    public LocalDateTimeSerializer() {}
-
     /**
      * Writes the date-time as a formatted string.
      *

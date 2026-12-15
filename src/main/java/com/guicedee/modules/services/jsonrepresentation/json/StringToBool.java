@@ -7,7 +7,7 @@ import tools.jackson.databind.ValueDeserializer;
 /**
  * Lenient primitive boolean deserializer that defaults to false for unknown values.
  */
-public class StringToBool extends ValueDeserializer {
+public class StringToBool extends ValueDeserializer<Object> {
     /**
      * Deserializes a primitive boolean from a JSON scalar value.
      *

@@ -4,6 +4,7 @@ module com.guicedee.jsonrepresentation.test {
     requires org.junit.jupiter.api;
     requires tools.jackson.databind;
     requires com.fasterxml.jackson.annotation;
+    requires java.logging;
 
     uses com.guicedee.client.services.IJsonCodec;
     uses com.guicedee.client.services.lifecycle.IGuiceModule;

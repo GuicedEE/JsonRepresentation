@@ -15,7 +15,11 @@ import java.time.format.DateTimeParseException;
 import java.util.logging.Level;
 
 import static com.guicedee.modules.services.jsonrepresentation.json.LocalDateTimeDeserializer.formats;
-import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.*;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.E;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_0;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_DOT_ESCAPED;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_EMPTY;
+import static com.guicedee.modules.services.jsonrepresentation.json.StaticStrings.STRING_NULL;
 
 /**
  * Lenient {@link OffsetDateTime} deserializer that accepts multiple formats.
@@ -53,7 +57,7 @@ public class OffsetDateTimeDeserializer extends ValueDeserializer<OffsetDateTime
             try {
                 time = OffsetDateTime.parse(value, format);
                 break;
-            } catch (DateTimeParseException dtpe) {
+            } catch (DateTimeParseException _) {
                 // try the next one
             }
         }
@@ -81,7 +85,6 @@ public class OffsetDateTimeDeserializer extends ValueDeserializer<OffsetDateTime
         }
         ZonedDateTime zonedDateTime = ldt.atZone(ZoneId.systemDefault());
         ZonedDateTime utcZonedDateTime = zonedDateTime.withZoneSameLocal(ZoneId.of("UTC"));
-        OffsetDateTime offsetDateTime = utcZonedDateTime.toOffsetDateTime();
-        return offsetDateTime;
+        return utcZonedDateTime.toOffsetDateTime();
     }
 }

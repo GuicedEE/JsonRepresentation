@@ -12,9 +12,17 @@ import tools.jackson.databind.cfg.EnumFeature;
 import com.guicedee.modules.services.jsonrepresentation.implementations.ObjectMapperBinder;
 import com.guicedee.modules.services.jsonrepresentation.json.LaxJsonModule;
 
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.io.Serializable;
 import java.net.URL;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Convenience interface for JSON serialization/deserialization using a configured
