@@ -6,6 +6,7 @@ import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.client.utils.JsonRepresentation;
 import com.guicedee.modules.services.jsonrepresentation.IJsonRepresentation;
 import com.google.inject.Guice;
+import com.google.inject.Injector;
 import com.guicedee.client.services.lifecycle.IGuiceModule;
 import com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys;
 import com.guicedee.modules.services.jsonrepresentation.test.reset.ResetCodecFixture;
@@ -26,6 +27,8 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,12 +65,16 @@ class JsonLifecycleResetTest {
 
     /** A fresh injector per generation, as the lifecycle creates one: the JavaScript mapper is bound at configure time. */
     private static ObjectMapper javaScriptMapper() {
+        return jsonInjector().getInstance(ObjectBinderKeys.JavascriptObjectMapper);
+    }
+
+    private static Injector jsonInjector() {
         var module = ServiceLoader.load(IGuiceModule.class).stream()
                 .filter(provider -> provider.type().getSimpleName().equals("ObjectMapperBinder"))
                 .findFirst()
                 .orElseThrow()
                 .get();
-        return Guice.createInjector((com.google.inject.Module) module).getInstance(ObjectBinderKeys.JavascriptObjectMapper);
+        return Guice.createInjector((com.google.inject.Module) module);
     }
 
     private static SimpleModule serializer(String marker) {
@@ -107,6 +114,7 @@ class JsonLifecycleResetTest {
 
         startup().onStartup();
         assertNotSame(baseline, IJsonRepresentation.getObjectMapper(), "A runs on a derived mapper, not the caller's");
+        assertEquals("{\"name\":\"widget\"}", vertxCodec.toString(widget, false));
         IJsonRepresentation.registerModule(serializer("A"));
         assertEquals("\"A:widget\"", JsonRepresentation.require().write(widget));
         assertEquals("\"A:widget\"", vertxCodec.toString(widget, false));
@@ -246,5 +254,53 @@ class JsonLifecycleResetTest {
         assertTrue(provided.contains(IGuicePreStartup.class.getName()));
         assertTrue(provided.contains(IGuicePreDestroy.class.getName()));
         assertTrue(provided.contains(IJsonCodec.class.getName()));
+    }
+
+    @Test
+    void injectorProvidesDistinctJsonAndJavaScriptWritersAndLenientReaders() {
+        var injector = jsonInjector();
+        var mapper = injector.getInstance(ObjectBinderKeys.DefaultObjectMapper);
+        assertSame(IJsonRepresentation.getObjectMapper(), mapper);
+        var value = Map.of("state", BindingState.READY);
+        var json = injector.getInstance(ObjectBinderKeys.JSONObjectWriter).writeValueAsString(value);
+        var javaScript = injector.getInstance(ObjectBinderKeys.JavaScriptObjectWriter).writeValueAsString(value);
+        assertTrue(json.contains("\n"));
+        assertTrue(javaScript.contains("\n"));
+        assertTrue(json.contains("\"state\""));
+        assertFalse(javaScript.contains("\"state\""));
+        assertEquals(mapper.readTree(json), mapper.readTree(javaScript));
+        assertEquals("{\"state\":\"ready\"}",
+                injector.getInstance(ObjectBinderKeys.JSONObjectWriterTiny).writeValueAsString(value));
+        assertEquals("{state:\"ready\"}",
+                injector.getInstance(ObjectBinderKeys.JavaScriptObjectWriterTiny).writeValueAsString(value));
+
+        for (var key : List.of(ObjectBinderKeys.JSONObjectReader, ObjectBinderKeys.JavaScriptObjectReader)) {
+            var reader = injector.getInstance(key);
+            var item = "{name:'widget', unknown:true}";
+            SamplePojo[] fromScalar = reader.forType(SamplePojo[].class).readValue(item);
+            assertEquals(1, fromScalar.length);
+            assertEquals("widget", fromScalar[0].getName());
+            assertNull(reader.forType(SamplePojo.class).readValue("[]"));
+        }
+        assertEquals(BindingState.READY, mapper.readValue("\"ReAdY\"", BindingState.class));
+        assertNull(injector.getInstance(ObjectBinderKeys.JavascriptObjectMapper)
+                .readValue("\"ReAdY\"", BindingState.class));
+    }
+
+    @Test
+    void nullModuleRegistrationKeepsBothSharedMappers() {
+        var javaScriptBefore = javaScriptMapper();
+        IJsonRepresentation.registerModule(null);
+        assertSame(baseline, IJsonRepresentation.getObjectMapper());
+        assertSame(javaScriptBefore, javaScriptMapper());
+    }
+
+    enum BindingState {
+        READY;
+
+        @Override
+        public String toString() {
+            return "ready";
+        }
     }
 }
