@@ -1,6 +1,6 @@
 # Guiced JSON Representation
 
-[![Maven Central](https://img.shields.io/maven-central/v/guiced.net.representations/json-representation)](https://central.sonatype.com/artifact/guiced.net.representations/json-representation)
+[![Maven Central](https://img.shields.io/maven-central/v/com.guicedee.representations/json-representation)](https://central.sonatype.com/artifact/com.guicedee.representations/json-representation)
 [![Maven Snapshot](https://img.shields.io/nexus/s/com.guicedee.modules.representations/json-representation?server=https%3A%2F%2Foss.sonatype.org&label=Maven%20Snapshot)](https://oss.sonatype.org/content/repositories/snapshots/com/guicedee/modules/representations/json-representation/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -22,7 +22,7 @@ Jackson 3 supplies the Guiced JSON codec. Applications that use Jakarta JSON-B o
 
 ```xml
 <dependency>
-  <groupId>guiced.net.representations</groupId>
+  <groupId>com.guicedee.representations</groupId>
   <artifactId>json-representation</artifactId>
 </dependency>
 ```
@@ -31,7 +31,7 @@ Jackson 3 supplies the Guiced JSON codec. Applications that use Jakarta JSON-B o
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("guiced.net.representations:json-representation:2.7.0-SNAPSHOT")
+implementation("com.guicedee.representations:json-representation:2.7.0")
 ```
 </details>
 
