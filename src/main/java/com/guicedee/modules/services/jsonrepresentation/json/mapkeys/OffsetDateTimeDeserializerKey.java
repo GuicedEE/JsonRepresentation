@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.guicedee.modules.services.jsonrepresentation.json.mapkeys;
 
 import tools.jackson.databind.DeserializationContext;

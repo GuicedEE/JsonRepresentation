@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 module com.guicedee.jsonrepresentation.test {
     requires com.guicedee.jsonrepresentation;
     requires com.guicedee.client;
